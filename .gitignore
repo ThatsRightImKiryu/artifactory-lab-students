@@ -2,3 +2,7 @@
 myapp/
 deploy/
 *.tar.gz
+/downloads/
+/test.txt
+.env
+.netrc

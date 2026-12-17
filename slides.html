@@ -250,8 +250,8 @@
     <div class="box small">deploy<br>на сервер</div>
   </div>
   <ul>
-    <li>Сборка публикует артефакт — наш <code>publish.sh</code> (pro02)</li>
-    <li>Сервер скачивает конкретную версию — наш <code>deploy.sh</code> (pro03)</li>
+    <li>Сборка публикует артефакт — наш <code>scripts/pro/02_publish.sh</code> (pro02)</li>
+    <li>Сервер скачивает конкретную версию — наш <code>scripts/pro/03_deploy.sh</code> (pro03)</li>
     <li>Сегодня соберём этот круг руками на bash, а в pro10 — перепишем на GitHub Actions</li>
   </ul>
 </section>
@@ -302,24 +302,23 @@
 ├── README.md            <span class="c"># карта заданий и правила</span>
 ├── docker-compose.yml   <span class="c"># готовый стенд</span>
 ├── slides.html          <span class="c"># эта презентация</span>
-├── task01-run/          <span class="c"># 15 базовых заданий</span>
-├── task02-health/
-│   └── README.md        <span class="c"># в каждой папке — своя инструкция</span>
-├── ...
-├── task15-aql/
-├── pro01-cleanup/       <span class="c"># 10 заданий pro-уровня</span>
-├── ...
-└── pro10-ci/</pre>
+├── README_TASK.md       <span class="c"># 15 базовых заданий</span>
+├── README_PRO.md        <span class="c"># 10 заданий Pro</span>
+├── REPORT_TASK.md       <span class="c"># отчёт по первой работе</span>
+├── REPORT_PRO.md        <span class="c"># отчёт по второй работе</span>
+└── scripts/
+    ├── task/
+    └── pro/</pre>
   <p>Выполняем <span class="hl">по порядку</span>: каждое задание опирается на предыдущее.</p>
 </section>
 
 <section class="slide">
   <h2>Правила игры</h2>
   <ul>
-    <li>Заходим в папку → читаем <code>README.md</code> → выполняем шаги</li>
+    <li>Открываем <code>README_TASK.md</code> или <code>README_PRO.md</code> и выполняем шаги из корня проекта</li>
     <li>Команды даны целиком — их нужно просто выполнить</li>
     <li>Пропуск <code>____</code> или пометка <span class="hl">ВПИШИТЕ</span> — подставить своё значение: пароль, версию, одно слово</li>
-    <li>В конце каждого README — <span class="hl">что сдать в отчёт</span> (скриншот или вывод команды)</li>
+    <li>В конце каждого задания — <span class="hl">что сдать в отчёт</span> (скриншот или вывод команды)</li>
     <li>Застряли — в главном README раздел «Если что-то не работает»</li>
   </ul>
 </section>
@@ -336,15 +335,15 @@
 </section>
 
 <section class="slide">
-  <h2>Пример задания: task07-upload</h2>
-  <pre><span class="c"># upload.sh — вся работа: вписать пароль</span>
+  <h2>Пример задания: задание 7</h2>
+  <pre><span class="c"># scripts/task/07_upload.sh — вся работа: вписать пароль</span>
 PASSWORD=<span class="hl">"____"</span>
 VERSION="1.0.0"
 
 curl -u admin:$PASSWORD -T myapp-$VERSION.tar.gz \
   http://localhost:8081/artifactory/myapp-local/myapp/$VERSION/myapp-$VERSION.tar.gz</pre>
   <ul>
-    <li>вписали пароль → <code>chmod +x upload.sh</code> → <code>./upload.sh</code></li>
+    <li>вписали пароль → <code>chmod +x scripts/task/07_upload.sh</code> → <code>./scripts/task/07_upload.sh</code></li>
     <li>в ответе — JSON с контрольными суммами: <span class="hl">это и есть доказательство для отчёта</span></li>
   </ul>
 </section>
@@ -357,7 +356,7 @@ curl -u admin:$PASSWORD -T myapp-$VERSION.tar.gz \
     <tr><td>pro04–pro05</td><td>безопасность: права пользователя developer, секреты вне кода</td></tr>
     <tr><td>pro06–pro07</td><td>remote и virtual репозитории, кэширование</td></tr>
     <tr><td>pro08</td><td>promotion dev → prod со сверкой sha256</td></tr>
-    <tr><td>pro09</td><td>pipeline.sh — мини-CI/CD целиком</td></tr>
+    <tr><td>pro09</td><td>scripts/pro/09_pipeline.sh — мини-CI/CD целиком</td></tr>
     <tr><td>pro10</td><td>GitHub Actions — настоящий CI</td></tr>
   </table>
   <p class="note">Здесь пропусков меньше, а думать — больше. Каркасы скриптов даны.</p>
@@ -365,9 +364,9 @@ curl -u admin:$PASSWORD -T myapp-$VERSION.tar.gz \
 
 <section class="slide">
   <h2>Pro09: пайплайн своими руками</h2>
-  <pre><span class="c"># pipeline.sh — три этапа, как в настоящем CI</span>
-./publish.sh "$VERSION"   <span class="c"># 1. собрать и опубликовать</span>
-./deploy.sh               <span class="c"># 2. скачать последнюю версию</span>
+  <pre><span class="c"># scripts/pro/09_pipeline.sh — три этапа, как в настоящем CI</span>
+./scripts/pro/02_publish.sh "$VERSION"   <span class="c"># 1. собрать и опубликовать</span>
+./scripts/pro/03_deploy.sh               <span class="c"># 2. скачать последнюю версию</span>
 [[ "$ACTUAL" == "$VERSION" ]]  <span class="c"># 3. проверить, что ехало то</span></pre>
   <ul>
     <li><code>set -euo pipefail</code> — упасть на первой ошибке, а не ехать дальше</li>
