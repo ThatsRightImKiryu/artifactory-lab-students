@@ -1,192 +1,194 @@
 # Занятие 1. Отчёт по JFrog Artifactory
 
-[Репозиторий](https://github.com/ThatsRightImKiryu/artifactory-lab-students) · [Условия](README_TASK.md)
-
-<!-- Сохраняйте скриншоты в image/task/. Уберите комментарий вокруг нужного блока <p> после добавления файла. Проверьте, что пароли и токены скрыты. -->
 
 <a id="task01"></a>
 
 ## Задание 1. Запуск стенда
 
-[Условие](README_TASK.md#task01)
+Пришлось переименовать контейнеры, потому что остались названия с задания семинара наставника
 
-Вывод `docker compose ps`
+![alt text](image/task/image.png)
 
-```text
+![alt text](image/task/image-1.png)
 
-```
-
-<a id="task02"></a>
 
 ## Задание 2. Ожидание готовности
 
-[Условие](README_TASK.md#task02)
 
 Ответ `/router/api/v1/system/health` с HTTP-кодом
 
-```text
+![alt text](image/task/image-2.png)
 
-```
 
-<a id="task03"></a>
+Логи
+
+![alt text](image/task/image-3.png)
+
+UI отвечает
+
+![alt text](image/task/image-4.png)
+
+![alt text](image/task/image-5.png)
+
 
 ## Задание 3. Вход в интерфейс и смена пароля
 
-[Условие](README_TASK.md#task03)
+Переделывай пароли
 
-Главный экран Artifactory после смены пароля
+![alt text](image/task/image-6.png)
 
-<!--
-<p align="center">
-  <img src="image/task/03.png" width="100%">
-</p>
--->
+Главный экран Artifactory после смены пароля без ошибки и после перелогина
 
-<a id="task04"></a>
+![alt text](image/task/image-7.png)
+
 
 ## Задание 4. Создание репозитория в интерфейсе
 
-[Условие](README_TASK.md#task04)
 
 Список репозиториев с `myapp-local`
 
-<!--
-<p align="center">
-  <img src="image/task/04.png" width="100%">
-</p>
--->
+![alt text](image/task/image-8.png)
 
 <a id="task05"></a>
 
 ## Задание 5. Список репозиториев через API
 
-[Условие](README_TASK.md#task05)
 
-Ответ `GET /artifactory/api/repositories`
+Оставлю пароль через env и export
 
-```json
+`export PASSWORD=...`
 
-```
+По курлу получил список репо
 
+![alt text](image/task/image-9.png)
 <a id="task06"></a>
+
+А создание репо только в ПРО версии. Нам недоступно, так как у нас базовый минимум
+
+![alt text](image/task/image-10.png)
 
 ## Задание 6. Сборка приложения и архива
 
-[Условие](README_TASK.md#task06)
+Создаем проект и tarball
 
-Содержимое архива по выводу `tar -tzf myapp-1.0.0.tar.gz`
+![alt text](image/task/image-11.png)
 
-```text
 
-```
+Содержимое
 
-<a id="task07"></a>
+![alt text](image/task/image-12.png)
+
 
 ## Задание 7. Публикация артефакта
 
-[Условие](README_TASK.md#task07) · [07_upload.sh](scripts/task/07_upload.sh)
+Что-то запустили, что-то отработало и загрузилось
 
-Ответ Artifactory при загрузке версии `1.0.0`
-
-```json
-
-```
-
-<a id="task08"></a>
+![alt text](image/task/image-16.png)
 
 ## Задание 8. Артефакт в интерфейсе
 
-[Условие](README_TASK.md#task08)
-
 Панель артефакта с контрольными суммами
 
-<!--
-<p align="center">
-  <img src="image/task/08.png" width="50%">
-</p>
--->
+![alt text](image/task/image-15.png)
 
 <a id="task09"></a>
 
 ## Задание 9. Скачивание артефакта
 
-[Условие](README_TASK.md#task09)
+Создадим директорию downloads и скачаем загруженный архив
 
-Вывод `ls -la downloads/myapp-1.0.0.tar.gz`
+![alt text](image/task/image-17.png)
 
-```text
+Проверим его существование локально и его содержимое
 
-```
-
-<a id="task10"></a>
+![alt text](image/task/image-18.png)
 
 ## Задание 10. Проверка целостности (sha256)
 
-[Условие](README_TASK.md#task10)
+По cmd+f все так же светится тот же хэш
 
-| Источник | SHA-256 |
-|---|---|
-| Скачанный архив до изменения |  |
-| Поле `checksums.sha256` из API |  |
-| Архив после изменения |  |
+![alt text](image/task/image-20.png)
 
-<a id="task11"></a>
+После подмены хэш поменялся
+
+![alt text](image/task/image-21.png)
+
+При скачивании заново он снова тот же
+
+![alt text](image/task/image-22.png)
+
+Почему tar -tzf не видит нового куска мусора?
+
+Потому что эта команда читает файлы в пределах структуры tar. Если попробовать прочитать байты после архива - получится наш вписанное слово. Но это часть файла и для него хэш сумма будет другая
+
+![alt text](image/task/image-23.png)
+
+PS: 24 байта потому что 11 русских букв в UTF-8 по 2 байта, а еще есть пробел и перенос строки по 1 байту
 
 ## Задание 11. Выпуск новой версии
 
-[Условие](README_TASK.md#task11)
+Добавим новый функционал в приложение
+
+![alt text](image/task/image-24.png)
+
+И загрузим новую версию в локальный репо
+
+![alt text](image/task/image-25.png)
 
 Версии `1.0.0` и `1.0.1` в дереве `myapp-local/myapp`
 
-<!--
-<p align="center">
-  <img src="image/task/11.png" width="50%">
-</p>
--->
+![alt text](image/task/image-26.png)
 
 <a id="task12"></a>
 
 ## Задание 12. Паспорт артефакта
 
-[Условие](README_TASK.md#task12)
 
 Паспорт `myapp-1.0.0.tar.gz` из Storage API
 
-```json
+![alt text](image/task/image-27.png)
 
-```
+Состояние папки
 
-<a id="task13"></a>
+![alt text](image/task/image-28.png)
 
 ## Задание 13. Получение SHA-256 из JSON
 
-[Условие](README_TASK.md#task13) · [13_info.sh](scripts/task/13_info.sh)
 
 Команда получения SHA-256 без пароля в тексте
 
-```bash
+![alt text](image/task/image-29.png)
 
-```
+Результат выполнения
 
-<a id="task14"></a>
+![alt text](image/task/image-30.png)
+
+Или через jq
+
+![alt text](image/task/image-31.png)
 
 ## Задание 14. Проверка контрольной суммы при загрузке
 
-[Условие](README_TASK.md#task14) · [14_checked-upload.sh](scripts/task/14_checked-upload.sh)
+Скрипт проверки
 
-| Переданная сумма | HTTP-код |
-|---|---|
-| SHA-256 архива |  |
-| `0000` |  |
+![alt text](image/task/image-32.png)
 
-<a id="task15"></a>
+Чексумма нашего архива
+
+![alt text](image/task/image-33.png)
+
+![alt text](image/task/image-34.png)
+
+Для неподходящей чексуммы файл не скачается по некорректному запросу 409
+
+![alt text](image/task/image-35.png)
 
 ## Задание 15. Поиск по хранилищу (AQL)
 
-[Условие](README_TASK.md#task15)
+AQL для path каждого загруженного артефакта
+
+![alt text](image/task/image-37.png)
 
 Итоговый AQL-запрос для версии `1.0.0`
 
-```javascript
-
-```
+![alt text](image/task/image-39.png)
